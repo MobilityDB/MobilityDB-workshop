@@ -10,6 +10,13 @@ engine holds them.
 | [MobilityDB](https://github.com/MobilityDB/MobilityDB), on PostgreSQL | `http://localhost:8081` |
 | [MobilityDuck](https://github.com/MobilityDB/MobilityDuck), on DuckDB | `http://localhost:8082` |
 | [MobilitySpark](https://github.com/MobilityDB/MobilitySpark), on Apache Spark | `http://localhost:8083` |
+| [MobilityFlink](https://github.com/MobilityDB/MobilityFlink), on Apache Flink | `http://localhost:8084` |
+| [MobilityKafka](https://github.com/MobilityDB/MobilityKafka), on Kafka Streams | `http://localhost:8085` |
+| [MobilityNebula](https://github.com/MobilityDB/MobilityNebula), on NebulaStream | `http://localhost:8086` |
+
+The last three are stream engines, which hold no trips: at their addresses the stored trips are those of
+MobilityDB, and the live positions pass through a job of the engine, which builds each one as a temporal
+point of MEOS.
 
 | Viewer | Path, after the address of an engine |
 |---|---|
@@ -64,12 +71,14 @@ python3 check.py
 ```
 
 asks every engine for its trips, page by page as the viewers read them, compares them byte for byte,
-and asks for the live positions and for the page of every viewer.
+and asks for the page of every viewer and for the live positions, each of which must be where the stored
+trip is at that time.
 
 ## How it fits together
 
 - `compose.yaml` starts the engines, one MobilityAPI for each, and the web server of the viewers.
-- `Dockerfile` builds each of them from the commit it names.
+- `Dockerfile` builds each of them from the commit it names. The jobs of the stream engines are those of
+  [MobilityAPI](https://github.com/MobilityDB/MobilityAPI/tree/master/tutorial-stream).
 - `engines/` loads the trips into each engine.
 - `viewers/` holds the web server and the notebook. The port names the engine and the path names the viewer, so the
   links of an answer stay on the engine that gave it.

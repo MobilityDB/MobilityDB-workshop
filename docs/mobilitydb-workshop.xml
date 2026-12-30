@@ -9,6 +9,7 @@
 <!ENTITY STIB_realtime SYSTEM "STIB_realtime.xml">
 <!ENTITY location_history SYSTEM "location_history.xml">
 <!ENTITY GPX SYSTEM "GPX.xml">
+<!ENTITY Viewers SYSTEM "Viewers.xml">
 
 
 ]>
@@ -86,5 +87,6 @@
 	&STIB_realtime;
 	&location_history;
 	&GPX;
+	&Viewers;
 
 </book>

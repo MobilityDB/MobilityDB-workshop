@@ -5,7 +5,8 @@ It asks each engine for what a viewer reads, the features of the collection and 
 trip, through the address the viewer uses, and compares the answers with those of the first engine:
 the features as JSON values and each trip byte for byte, in the binary form of MEOS. The features
 come page by page, each page from the link of the one before, as the viewers follow it. It also asks
-each engine for the live positions of the trips, and for the page of each viewer.
+each engine for the live positions of the trips, each of which is where the stored trip is at that
+time, and for the page of each viewer.
 tools/compare_engines.py of MobilityAPI compares every document of a tier, over its own fixture;
 this compares the trips of the demo.
 
@@ -21,7 +22,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin
 
-ENGINES = {'mobilitydb': 8081, 'mobilityduck': 8082, 'mobilityspark': 8083}
+ENGINES = {'mobilitydb': 8081, 'mobilityduck': 8082, 'mobilityspark': 8083,
+           'mobilityflink': 8084, 'mobilitykafka': 8085, 'mobilitynebula': 8086}
+# The stream engine that runs the live positions of an address, where one does
+STREAMS = {'mobilityflink': 'flink', 'mobilitykafka': 'kafka', 'mobilitynebula': 'nebula'}
 VIEWERS = ['leaflet/', 'openlayers/', 'mobilitydeck/', 'mobilitydeck/live/']
 TRIPS = 154
 POSITIONS = 5
@@ -54,7 +58,8 @@ def read_features(address):
 
 
 def read_positions(address):
-    """The first live positions of the collection, as #subscribe of live/main.ts asks for them."""
+    """The first live positions of the collection, as #subscribe of live/main.ts asks for them, and
+    the stream engine that runs them."""
     queries = f'{address}/collections/trips/tgsequence/queries'
     status, body = fetch(queries, {'Content-Type': 'application/json'},
                          json.dumps({'intervalMs': 100, 'speed': 60}).encode())
@@ -69,7 +74,33 @@ def read_positions(address):
             if len(positions) == POSITIONS:
                 break
     fetch(f"{queries}/{query['queryId']}", method='DELETE')
-    return positions
+    return positions, query['engine']
+
+
+def is_stored(address, position):
+    """Whether the stored trip is at the live position at its time, as #read_positions gives it."""
+    status, body = fetch(f"{address}/collections/trips/items/{position['id']}/tgsequence")
+    if status != 200:
+        return False
+    return any(at == position['datetime'] and point == position['coordinates']
+               for part in json.loads(body)['geometrySequence']
+               for at, point in zip(part['datetimes'], part['coordinates']))
+
+
+def ask(address):
+    """What an engine answers: the features, their trips, the live positions, whether each is where
+    the stored trip is, and the stream engine that runs them. An engine that fails answers the error."""
+    try:
+        features = read_features(address)
+        items = f'{address}/collections/trips/items'
+        with ThreadPoolExecutor(4) as pool:
+            trips = list(pool.map(lambda f: fetch(f"{items}/{f['id']}/tgsequence", BINARY), features))
+        positions, stream = read_positions(address)
+        live = (len(positions) == POSITIONS and
+                all('watermark' in p and is_stored(address, p) for p in positions))
+        return features, trips, live, stream
+    except (OSError, ValueError) as error:
+        return error
 
 
 def main():
@@ -77,30 +108,25 @@ def main():
     host = sys.argv[1] if len(sys.argv) > 1 else 'localhost'
     failed = 0
     expected = None
-    for engine, port in ENGINES.items():
-        address = f'http://{host}:{port}'
-        items = f'{address}/collections/trips/items'
-        try:
-            features = read_features(address)
-            with ThreadPoolExecutor(4) as pool:
-                trips = list(pool.map(
-                    lambda f: fetch(f"{items}/{f['id']}/tgsequence", BINARY), features))
-            positions = read_positions(address)
-        except (OSError, ValueError) as error:
+    addresses = {engine: f'http://{host}:{port}' for engine, port in ENGINES.items()}
+    with ThreadPoolExecutor(len(ENGINES)) as pool:
+        answers = dict(zip(ENGINES, pool.map(ask, addresses.values())))
+    for engine, answer in answers.items():
+        if isinstance(answer, Exception):
             failed += 1
-            print(f'FAIL {engine}: {error}')
+            print(f'FAIL {engine}: {answer}')
             continue
-        answer = (features, trips)
-        expected = expected or answer
+        features, trips, live, stream = answer
+        expected = expected or (features, trips)
         same = (len(features) == TRIPS and all(status == 200 for status, _ in trips) and
-                answer == expected)
-        live = all({'id', 'datetime', 'coordinates', 'watermark'} <= set(p) for p in positions)
+                (features, trips) == expected)
+        live = live and stream == STREAMS.get(engine, 'meos-local')
         failed += (not same) + (not live)
         print(f"{'ok  ' if same else 'FAIL'} {engine}: {len(features)} trips, "
               f'{sum(len(trip) for _, trip in trips)} bytes')
-        print(f"{'ok  ' if live else 'FAIL'} {engine}: live positions")
+        print(f"{'ok  ' if live else 'FAIL'} {engine}: live positions, by {stream}")
         for viewer in VIEWERS:
-            status, body = fetch(f'{address}/{viewer}')
+            status, body = fetch(f'{addresses[engine]}/{viewer}')
             shown = status == 200 and b'<script type="module"' in body
             failed += not shown
             print(f"{'ok  ' if shown else 'FAIL'} {engine}: the page of {viewer} status {status}")

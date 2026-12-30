@@ -1,0 +1,89 @@
+# Any viewer over any engine: the same trips, played by each viewer from each engine.
+#
+#   GH_TOKEN=$(gh auth token) docker compose up --build
+#
+# then open http://localhost:8081, whose page links to every pair. The port names the engine, 8081
+# MobilityDB, 8082 MobilityDuck and 8083 MobilitySpark, and the path names the viewer.
+# GH_TOKEN fetches the engines that GitHub gives to signed-in users alone.
+
+name: mobility-demo
+
+services:
+  # The engines
+  mobilitydb:
+    build: { context: ., target: mobilitydb, additional_contexts: { wasm: "service:wasm" } }
+    environment:
+      POSTGRES_PASSWORD: demo
+    healthcheck:
+      # The server listens on TCP once the trips are loaded
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 5s
+      retries: 60
+
+  # MobilityAPI, one tier over each engine
+  api-mobilitydb:
+    build: { context: ., target: api, additional_contexts: { wasm: "service:wasm" } }
+    environment:
+      MFAPI_DSN: postgres://postgres:demo@mobilitydb:5432/postgres?sslmode=disable
+    depends_on:
+      mobilitydb: { condition: service_healthy }
+
+  # DuckDB runs inside the tier
+  api-mobilityduck:
+    build:
+      context: .
+      target: api-mobilityduck
+      additional_contexts: { wasm: "service:wasm" }
+      secrets: [gh_token]
+    environment:
+      MFAPI_DSN: duckdb:///demo/trips.duckdb
+      MFAPI_DUCKDB_EXTS: /demo/mobilityduck.duckdb_extension
+
+  # The server keeps the list of its tables in memory, so their files go with it when it stops
+  mobilityspark:
+    image: mobility-demo-mobilityspark
+    tmpfs: /demo/warehouse
+    build:
+      context: .
+      target: mobilityspark
+      additional_contexts: { wasm: "service:wasm" }
+      secrets: [gh_token]
+    healthcheck:
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/15002"]
+      interval: 5s
+      retries: 60
+
+  # It loads the tables a server that starts does not have
+  mobilityspark-trips:
+    image: mobility-demo-mobilityspark
+    pull_policy: never
+    command: sparkload mobilityspark:15002 /demo/mobilityspark.sql
+    depends_on:
+      mobilityspark: { condition: service_healthy, restart: true }
+
+  api-mobilityspark:
+    build: { context: ., target: api, additional_contexts: { wasm: "service:wasm" } }
+    environment:
+      MFAPI_DSN: spark://mobilityspark:15002
+    depends_on:
+      mobilityspark-trips: { condition: service_completed_successfully, restart: true }
+
+  # The viewers of the browser, and the one address of every pair
+  viewers:
+    build: { context: ., target: viewers, additional_contexts: { wasm: "service:wasm" } }
+    ports: ["8081-8083:8081-8083"]
+    depends_on: [api-mobilitydb, api-mobilityduck, api-mobilityspark]
+
+  # MEOS compiled to WebAssembly by the MEOS.js commit every viewer names, over the MobilityDB
+  # commit its GAP-LEDGER.md states. It is built for the viewers and never started
+  wasm:
+    build:
+      context: https://github.com/MobilityDB/MEOS.js.git#4593ac0fe297716e9e76d35e53d8a76abfc015eb
+      target: wasm
+      args:
+        MOBILITYDB_COMMIT: 5b0af82879008fa808fbec8b8f0d91e016179ba9
+    deploy: { replicas: 0 }
+
+secrets:
+  gh_token:
+    environment: GH_TOKEN

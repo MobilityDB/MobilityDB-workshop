@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Any viewer over any engine</title>
+		<style>
+			body { font-family: system-ui, sans-serif; margin: 2rem; }
+			th, td { text-align: left; padding: 0.3rem 1.2rem 0.3rem 0; }
+		</style>
+	</head>
+	<body>
+		<h1>Any viewer over any engine</h1>
+		<p>The same trips, in the viewer of the row, from the engine of the column.</p>
+		<table>
+			<tr><th>MobilityLeaflet</th><td><a href="http://localhost:8081/leaflet/?cid=trips">MobilityDB</a></td><td><a href="http://localhost:8082/leaflet/?cid=trips">MobilityDuck</a></td><td><a href="http://localhost:8083/leaflet/?cid=trips">MobilitySpark</a></td></tr>
+			<tr><th>MobilityOpenLayers</th><td><a href="http://localhost:8081/openlayers/?cid=trips">MobilityDB</a></td><td><a href="http://localhost:8082/openlayers/?cid=trips">MobilityDuck</a></td><td><a href="http://localhost:8083/openlayers/?cid=trips">MobilitySpark</a></td></tr>
+			<tr><th>MobilityDeck</th><td><a href="http://localhost:8081/mobilitydeck/?cid=trips">MobilityDB</a></td><td><a href="http://localhost:8082/mobilitydeck/?cid=trips">MobilityDuck</a></td><td><a href="http://localhost:8083/mobilitydeck/?cid=trips">MobilitySpark</a></td></tr>
+			<tr><th>MobilityDeck, stored and live</th><td><a href="http://localhost:8081/mobilitydeck/live/?stored=trips&amp;live=trips">MobilityDB</a></td><td><a href="http://localhost:8082/mobilitydeck/live/?stored=trips&amp;live=trips">MobilityDuck</a></td><td><a href="http://localhost:8083/mobilitydeck/live/?stored=trips&amp;live=trips">MobilitySpark</a></td></tr>
+		</table>
+	</body>
+</html>

@@ -2,3 +2,4 @@ workshop.sql
 *.pdf
 *.epub
 *.html
+!/demo/viewers/index.html

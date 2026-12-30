@@ -28,6 +28,10 @@ docker exec -it mobilitydb \
 
 The AIS dataset is bundled at `/Workshop/ais_data/ais.csv`. Follow the chapters for the full tutorials.
 
+## Any viewer over any engine
+
+[`demo/`](demo/README.md) plays the same trips in a browser, in QGIS or in a notebook, from MobilityDB, MobilityDuck or MobilitySpark, all started by one Docker Compose file.
+
 ## Documentation
 
 You can generate the workshop documentation from the sources. Go to `/docs` directory and run: 
@@ -50,6 +54,7 @@ In addition, pregenerated versions of them are available for the master branch.
 *   EPUB: [master](https://mobilitydb.github.io/MobilityDB-workshop/master/mobilitydb-workshop.epub)
 
 ## How the Repo is Organized
+- `/demo`: the viewers and the engines of the ecosystem, started together
 - `/data`: raw data files used for some workshops
 - `/docs`: files needed to generate the workshop documentation from sources
 

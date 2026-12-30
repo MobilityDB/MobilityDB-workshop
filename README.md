@@ -30,7 +30,7 @@ The AIS dataset is bundled at `/Workshop/ais_data/ais.csv`. Follow the chapters 
 
 ## Any viewer over any engine
 
-[`demo/`](demo/README.md) plays the same trips in a browser, in QGIS or in a notebook, from MobilityDB, MobilityDuck or MobilitySpark, all started by one Docker Compose file.
+[`demo/`](demo/README.md) plays the same trips in a browser, in QGIS or in a notebook, from MobilityDB, MobilityDuck or MobilitySpark, and the same trips arriving live through MobilityFlink, MobilityKafka or MobilityNebula, all started by one Docker Compose file. The chapter "Any Viewer over Any Engine" of the documentation explains it.
 
 ## Documentation
 

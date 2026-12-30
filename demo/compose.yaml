@@ -3,7 +3,8 @@
 #   GH_TOKEN=$(gh auth token) docker compose up --build
 #
 # then open http://localhost:8081, whose page links to every pair. The port names the engine, 8081
-# MobilityDB, 8082 MobilityDuck and 8083 MobilitySpark, and the path names the viewer.
+# MobilityDB, 8082 MobilityDuck, 8083 MobilitySpark, 8084 MobilityFlink, 8085 MobilityKafka and
+# 8086 MobilityNebula, and the path names the viewer.
 # GH_TOKEN fetches the engines that GitHub gives to signed-in users alone.
 
 name: mobility-demo
@@ -68,11 +69,46 @@ services:
     depends_on:
       mobilityspark-trips: { condition: service_completed_successfully, restart: true }
 
+  # The stream engines hold no trips: the tier reads those of MobilityDB and streams their live
+  # positions through a job of the engine
+  api-mobilityflink: &stream
+    build:
+      context: .
+      target: api-mobilityflink
+      additional_contexts: { wasm: "service:wasm" }
+      secrets: [gh_token]
+    environment:
+      MFAPI_DSN: postgres://postgres:demo@mobilitydb:5432/postgres?sslmode=disable
+    depends_on:
+      mobilitydb: { condition: service_healthy }
+
+  api-mobilitykafka:
+    <<: *stream
+    build:
+      context: .
+      target: api-mobilitykafka
+      additional_contexts: { wasm: "service:wasm" }
+      secrets: [gh_token]
+
+  api-mobilitynebula:
+    <<: *stream
+    build:
+      context: .
+      target: api-mobilitynebula
+      additional_contexts: { wasm: "service:wasm" }
+      secrets: [gh_token]
+
   # The viewers of the browser, and the one address of every pair
   viewers:
     build: { context: ., target: viewers, additional_contexts: { wasm: "service:wasm" } }
-    ports: ["8081-8083:8081-8083"]
-    depends_on: [api-mobilitydb, api-mobilityduck, api-mobilityspark]
+    ports: ["8081-8086:8081-8086"]
+    depends_on:
+      - api-mobilitydb
+      - api-mobilityduck
+      - api-mobilityspark
+      - api-mobilityflink
+      - api-mobilitykafka
+      - api-mobilitynebula
 
   # MEOS compiled to WebAssembly by the MEOS.js commit every viewer names, over the MobilityDB
   # commit its GAP-LEDGER.md states. It is built for the viewers and never started

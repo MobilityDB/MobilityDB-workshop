@@ -66,7 +66,7 @@
 			Data for the workshop is loaded into a MobilityDB database hosted on Azure, with all login information provided in the [Sign-in and Connect to Data Source] section below.
 		</para>
 		<para>
-			Alternatively, you can set up your own MobilityDB database as described in the previous module. The raw data in CSV format is also available on the <ulink url="https://github.com/MobilityDB/MobilityDB-workshop/blob/master/data/ais_data.zip">MobilityDB-workshop repository</ulink>.
+			Alternatively, you can set up your own MobilityDB database as described in the previous module. The raw data in CSV format is also available on the <ulink url="https://github.com/MobilityDB/MobilityWorkshop/blob/master/data/ais_data.zip">MobilityWorkshop repository</ulink>.
 		</para>
 	</section>
 	<section id="setting-up-the-visualization-dashboard">

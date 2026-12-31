@@ -41,8 +41,8 @@
 		<title>Starting the Demo</title>
 		<para>The demo needs Docker with Compose, and the <ulink url="https://cli.github.com/">GitHub CLI</ulink> logged in once with <varname>gh auth login</varname>, since GitHub gives the builds of the engines to signed-in users. The first start builds the engines and the viewers, which takes a while.
 			<programlisting language="bash" xml:space="preserve">
-git clone https://github.com/MobilityDB/MobilityDB-workshop.git
-cd MobilityDB-workshop/demo
+git clone https://github.com/MobilityDB/MobilityWorkshop.git
+cd MobilityWorkshop/demo
 GH_TOKEN=$(gh auth token) docker compose up --build</programlisting>
 			The page <ulink url="http://localhost:8081">http://localhost:8081</ulink> then links to every pair of a viewer and an engine. The browser needs WebAssembly Memory64, which Chrome and Chromium have from version 133 and recent versions of Firefox have as well. The command <varname>docker compose down</varname> stops the demo.
 		</para>
@@ -59,7 +59,7 @@ GH_TOKEN=$(gh auth token) docker compose up --build</programlisting>
 					<row><entry>A few trips in a light web page</entry><entry>MobilityLeaflet</entry><entry>/leaflet/?cid=trips</entry></row>
 					<row><entry>Trips together with other layers and services, in any projection</entry><entry>MobilityOpenLayers</entry><entry>/openlayers/?cid=trips</entry></row>
 					<row><entry>Many trips with their trails, shapes, vector tiles or live positions</entry><entry>MobilityDeck</entry><entry>/mobilitydeck/?cid=trips</entry></row>
-					<row><entry>Trips over the layers your organization publishes with GeoServer or MapServer</entry><entry>MobilityGeoServer</entry><entry>its own page</entry></row>
+					<row><entry>Trips over the layers your organization publishes with GeoServer or MapServer</entry><entry>MobilityWMS</entry><entry>its own page</entry></row>
 					<row><entry>Trips beside your other data, in a desktop GIS</entry><entry>MOVE</entry><entry>in QGIS, /collections/trips</entry></row>
 					<row><entry>Trips you also compute with</entry><entry>Jupyter</entry><entry>the notebook viewers/trips.ipynb</entry></row>
 				</tbody>
@@ -99,16 +99,16 @@ GH_TOKEN=$(gh auth token) docker compose up --build</programlisting>
 	</section>
 
 	<section>
-		<title>MobilityGeoServer: over the Layers of a Map Server</title>
+		<title>MobilityWMS: over the Layers of a Map Server</title>
 		<para>An organization often publishes its maps with a server such as <ulink url="https://geoserver.org/">GeoServer</ulink> or <ulink url="https://mapserver.org/">MapServer</ulink>. These servers read the tables of PostGIS and know no temporal type, so MobilityDB computes the path of each trip as a geometry with the function <varname>trajectory</varname>.
 			<programlisting language="sql" xml:space="preserve">
 CREATE TABLE paths AS
   SELECT id, trajectory(trip)::geometry(Geometry, 4326) AS geom
   FROM trips;</programlisting>
-			The server publishes this table as any other layer, to every client it has. <ulink url="https://github.com/MobilityDB/MobilityGeoServer">MobilityGeoServer</ulink> is the page that draws the moving vehicles over it, as <xref linkend="viewergeoserver"/> shows.</para>
-		<figure id="viewergeoserver" float="start"><title>The trips in MobilityGeoServer, over their paths that a GeoServer publishes</title>
+			The server publishes this table as any other layer, to every client it has. <ulink url="https://github.com/MobilityDB/MobilityWMS">MobilityWMS</ulink> is the page that draws the moving vehicles over it, as <xref linkend="viewerwms"/> shows.</para>
+		<figure id="viewerwms" float="start"><title>The trips in MobilityWMS, over their paths that the map server publishes</title>
 			<mediaobject>
-				<imageobject><imagedata width='80%' fileref='images/viewer_geoserver.png'/></imageobject>
+				<imageobject><imagedata width='80%' fileref='images/viewer_wms.png'/></imageobject>
 			</mediaobject>
 		</figure>
 		<para>The demo does not start this viewer, since it needs a map server. Its README gives the commands that publish the paths and open the page.</para>
@@ -140,7 +140,7 @@ ENGINE=http://localhost:8083 jupyter lab viewers/trips.ipynb</programlisting>
 				<imageobject><imagedata width='60%' fileref='images/viewer_notebook.png'/></imageobject>
 			</mediaobject>
 		</figure>
-		<para>The examples of the bindings hold notebooks for other languages: <ulink url="https://github.com/MobilityDB/MEOS.js-examples">JavaScript</ulink>, <ulink url="https://github.com/MobilityDB/JMEOS-Examples">Java</ulink>, <ulink url="https://github.com/MobilityDB/GoMEOS-Examples">Go</ulink> and <ulink url="https://github.com/MobilityDB/meos-rs-examples">Rust</ulink>.</para>
+		<para>The examples of the bindings hold notebooks for other languages: <ulink url="https://github.com/MobilityDB/MEOS.js-Examples">JavaScript</ulink>, <ulink url="https://github.com/MobilityDB/JMEOS-Examples">Java</ulink>, <ulink url="https://github.com/MobilityDB/GoMEOS-Examples">Go</ulink> and <ulink url="https://github.com/MobilityDB/meos-rs-examples">Rust</ulink>.</para>
 	</section>
 
 	<section>

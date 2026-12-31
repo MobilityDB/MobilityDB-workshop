@@ -9,7 +9,8 @@
 		<para>This module covers the following topics:
 			<itemizedlist>
 				<listitem><para>Starting the engines and the viewers with Docker</para></listitem>
-				<listitem><para>Playing the trips in a browser, in QGIS and in a notebook</para></listitem>
+				<listitem><para>Choosing the viewer for what you want to show</para></listitem>
+				<listitem><para>Playing the trips in a browser, over the layers of a map server, in QGIS and in a notebook</para></listitem>
 				<listitem><para>Reading the trips of an engine through one interface, whatever the engine</para></listitem>
 				<listitem><para>Following the positions of the vehicles live, through a stream engine</para></listitem>
 				<listitem><para>Showing your own trips</para></listitem>
@@ -48,20 +49,98 @@ GH_TOKEN=$(gh auth token) docker compose up --build</programlisting>
 	</section>
 
 	<section>
-		<title>Playing the Trips</title>
-		<para>Three viewers run in the browser. Each has its path, which follows the address of any engine:
-			<itemizedlist>
-				<listitem><para><ulink url="https://github.com/MobilityDB/MobilityLeaflet">MobilityLeaflet</ulink>: <varname>/leaflet/?cid=trips</varname></para></listitem>
-				<listitem><para><ulink url="https://github.com/MobilityDB/MobilityOpenLayers">MobilityOpenLayers</ulink>: <varname>/openlayers/?cid=trips</varname></para></listitem>
-				<listitem><para><ulink url="https://github.com/MobilityDB/MobilityDeck">MobilityDeck</ulink>: <varname>/mobilitydeck/?cid=trips</varname></para></listitem>
-			</itemizedlist>
-			For example, <ulink url="http://localhost:8082/leaflet/?cid=trips">http://localhost:8082/leaflet/?cid=trips</ulink> plays in MobilityLeaflet the trips MobilityDuck holds.
+		<title>Choosing a Viewer</title>
+		<para>Every viewer reads the same trips and gives each vehicle the same position, since MEOS computes it. They differ in where they run and in what they draw around the vehicles.</para>
+		<informaltable frame="all" colsep="1" rowsep="1">
+			<tgroup cols="3" align="left" colsep="1" rowsep="1">
+				<colspec colwidth="1.5*"/><colspec colwidth="1*"/><colspec colwidth="1.2*"/>
+				<thead><row><entry>To show</entry><entry>Viewer</entry><entry>In the demo</entry></row></thead>
+				<tbody>
+					<row><entry>A few trips in a light web page</entry><entry>MobilityLeaflet</entry><entry>/leaflet/?cid=trips</entry></row>
+					<row><entry>Trips together with other layers and services, in any projection</entry><entry>MobilityOpenLayers</entry><entry>/openlayers/?cid=trips</entry></row>
+					<row><entry>Many trips with their trails, shapes, vector tiles or live positions</entry><entry>MobilityDeck</entry><entry>/mobilitydeck/?cid=trips</entry></row>
+					<row><entry>Trips over the layers your organization publishes with GeoServer or MapServer</entry><entry>MobilityGeoServer</entry><entry>its own page</entry></row>
+					<row><entry>Trips beside your other data, in a desktop GIS</entry><entry>MOVE</entry><entry>in QGIS, /collections/trips</entry></row>
+					<row><entry>Trips you also compute with</entry><entry>Jupyter</entry><entry>the notebook viewers/trips.ipynb</entry></row>
+				</tbody>
+			</tgroup>
+		</informaltable>
+		<para>A path of the table follows the address of any engine. For example, <ulink url="http://localhost:8082/leaflet/?cid=trips">http://localhost:8082/leaflet/?cid=trips</ulink> plays in MobilityLeaflet the trips MobilityDuck holds. The pages of the browser have the same controls: a slider for the time, a button that pauses and plays, and a slider for the speed. The figures of the next sections show the same moment, 2 June 2020 at 15:25:07 UTC, when four vehicles move.</para>
+	</section>
+
+	<section>
+		<title>MobilityLeaflet: the Lightest Page</title>
+		<para><ulink url="https://github.com/MobilityDB/MobilityLeaflet">MobilityLeaflet</ulink> draws each vehicle as a point over OpenStreetMap with <ulink url="https://leafletjs.com/">Leaflet</ulink>. Its page is a single short program, so it is the one to start from when you put moving vehicles in a web page of your own. Its path is <varname>/leaflet/?cid=trips</varname>, and <xref linkend="viewerleaflet"/> shows it.</para>
+		<figure id="viewerleaflet" float="start"><title>The trips of MobilityDuck in MobilityLeaflet</title>
+			<mediaobject>
+				<imageobject><imagedata width='80%' fileref='images/viewer_leaflet.png'/></imageobject>
+			</mediaobject>
+		</figure>
+	</section>
+
+	<section>
+		<title>MobilityOpenLayers: with Other Layers and Services</title>
+		<para><ulink url="https://github.com/MobilityDB/MobilityOpenLayers">MobilityOpenLayers</ulink> draws the same points with <ulink url="https://openlayers.org/">OpenLayers</ulink>, as <xref linkend="vieweropenlayers"/> shows. Choose it when the map also has layers in other projections, or layers that come from the services of the OGC, such as WMS, WFS and WMTS, which OpenLayers reads. Its path is <varname>/openlayers/?cid=trips</varname>.</para>
+		<figure id="vieweropenlayers" float="start"><title>The trips of MobilityDB in MobilityOpenLayers</title>
+			<mediaobject>
+				<imageobject><imagedata width='80%' fileref='images/viewer_openlayers.png'/></imageobject>
+			</mediaobject>
+		</figure>
+	</section>
+
+	<section>
+		<title>MobilityDeck: Many Trips with Their Trails</title>
+		<para><ulink url="https://github.com/MobilityDB/MobilityDeck">MobilityDeck</ulink> draws with <ulink url="https://deck.gl/">deck.gl</ulink> on the graphics card, so it remains fluid with many trips. Each vehicle leaves a trail that fades, as <xref linkend="viewerdeck"/> shows, and a fifth vehicle, whose trip has just ended, is seen by its trail. Its path is <varname>/mobilitydeck/?cid=trips</varname>. Its other pages, which its README explains, draw trips from vector tiles, the shapes of vehicles, and live positions.</para>
+		<figure id="viewerdeck" float="start"><title>The trips of MobilityDB in MobilityDeck, with their trails</title>
+			<mediaobject>
+				<imageobject><imagedata width='80%' fileref='images/viewer_mobilitydeck.png'/></imageobject>
+			</mediaobject>
+		</figure>
+	</section>
+
+	<section>
+		<title>MobilityGeoServer: over the Layers of a Map Server</title>
+		<para>An organization often publishes its maps with a server such as <ulink url="https://geoserver.org/">GeoServer</ulink> or <ulink url="https://mapserver.org/">MapServer</ulink>. These servers read the tables of PostGIS and know no temporal type, so MobilityDB computes the path of each trip as a geometry with the function <varname>trajectory</varname>.
+			<programlisting language="sql" xml:space="preserve">
+CREATE TABLE paths AS
+  SELECT id, trajectory(trip)::geometry(Geometry, 4326) AS geom
+  FROM trips;</programlisting>
+			The server publishes this table as any other layer, to every client it has. <ulink url="https://github.com/MobilityDB/MobilityGeoServer">MobilityGeoServer</ulink> is the page that draws the moving vehicles over it, as <xref linkend="viewergeoserver"/> shows.</para>
+		<figure id="viewergeoserver" float="start"><title>The trips in MobilityGeoServer, over their paths that a GeoServer publishes</title>
+			<mediaobject>
+				<imageobject><imagedata width='80%' fileref='images/viewer_geoserver.png'/></imageobject>
+			</mediaobject>
+		</figure>
+		<para>The demo does not start this viewer, since it needs a map server. Its README gives the commands that publish the paths and open the page.</para>
+	</section>
+
+	<section>
+		<title>MOVE: in QGIS</title>
+		<para><ulink url="https://github.com/MobilityDB/move">MOVE</ulink> is a plugin that plays the trips in <ulink url="https://www.qgis.org/">QGIS</ulink>, over your other layers. Its README states how to install it. The entry <emphasis>Database &gt; Move &gt; Open Trips Collection</emphasis> of the menu asks for the URL of a collection, which is the address of an engine followed by <varname>/collections/trips</varname>. The temporal controller of QGIS then plays the trips, as <xref linkend="viewermove"/> shows.</para>
+		<figure id="viewermove" float="start"><title>The trips of MobilityDuck in QGIS with MOVE</title>
+			<mediaobject>
+				<imageobject><imagedata width='80%' fileref='images/viewer_move.png'/></imageobject>
+			</mediaobject>
+		</figure>
+		<para>MOVE also draws the result of a query on MobilityDB. Its entry <emphasis>Open Move Interface</emphasis> opens a panel where you write the query, for example the following one, which keeps the part of each trip in one hour.
+			<programlisting language="sql" xml:space="preserve">
+SELECT id, atTime(trip, tstzspan '[2020-06-02 15:00+00, 2020-06-02 16:00+00]') AS trip
+FROM trips;</programlisting>
 		</para>
-		<para><ulink url="https://github.com/MobilityDB/move">MOVE</ulink> plays them in QGIS. Its README states how to install it. In QGIS, the entry <emphasis>Database &gt; Move &gt; Open Trips Collection</emphasis> of the menu asks for the URL of a collection, such as <varname>http://localhost:8082/collections/trips</varname>, and the temporal controller of QGIS plays the trips.</para>
-		<para>The notebook <varname>demo/viewers/trips.ipynb</varname> plays them with PyMEOS and Matplotlib. The variable <varname>ENGINE</varname> is the address of the engine:
+	</section>
+
+	<section>
+		<title>A Notebook: to Compute with the Trips</title>
+		<para>The notebook <varname>demo/viewers/trips.ipynb</varname> reads the trips into <ulink url="https://github.com/MobilityDB/PyMEOS">PyMEOS</ulink>, so each one is a value you can compute with in Python. It finds the time when most vehicles move and plays half an hour around it with <ulink url="https://matplotlib.org/">Matplotlib</ulink>, as <xref linkend="viewernotebook"/> shows. The variable <varname>ENGINE</varname> is the address of the engine:
 			<programlisting language="bash" xml:space="preserve">
 ENGINE=http://localhost:8083 jupyter lab viewers/trips.ipynb</programlisting>
 		</para>
+		<figure id="viewernotebook" float="start"><title>The trips of MobilitySpark in a notebook</title>
+			<mediaobject>
+				<imageobject><imagedata width='60%' fileref='images/viewer_notebook.png'/></imageobject>
+			</mediaobject>
+		</figure>
+		<para>The examples of the bindings hold notebooks for other languages: <ulink url="https://github.com/MobilityDB/MEOS.js-examples">JavaScript</ulink>, <ulink url="https://github.com/MobilityDB/JMEOS-Examples">Java</ulink>, <ulink url="https://github.com/MobilityDB/GoMEOS-Examples">Go</ulink> and <ulink url="https://github.com/MobilityDB/meos-rs-examples">Rust</ulink>.</para>
 	</section>
 
 	<section>
@@ -80,7 +159,13 @@ curl "http://localhost:8081/collections/trips/items?limit=1&amp;exclude-properti
 
 	<section>
 		<title>Following the Vehicles Live</title>
-		<para>The page <varname>/mobilitydeck/live/?stored=trips&amp;live=trips</varname> draws the stored trips and, over them, the same trips arriving live. The positions come from a continuous query of MobilityAPI, which replays the trips on the clock of their timestamps. The following query plays 60 seconds of them each second and sends the positions reached every 200 milliseconds.
+		<para>The page <varname>/mobilitydeck/live/?stored=past&amp;live=live</varname> of MobilityDeck plays stored trips and then trips that arrive live, on one clock. The collection <varname>past</varname> holds the trips until 2 June and the collection <varname>live</varname> those from 3 June. The button <emphasis>live</emphasis> moves the clock to the newest position. In <xref linkend="viewerlive"/> the live trips are orange, and an open circle is the last position received of a vehicle.</para>
+		<figure id="viewerlive" float="start"><title>Stored trips and trips arriving live through MobilityFlink</title>
+			<mediaobject>
+				<imageobject><imagedata width='80%' fileref='images/viewer_live.png'/></imageobject>
+			</mediaobject>
+		</figure>
+		<para>The positions come from a continuous query of MobilityAPI, which replays the trips on the clock of their timestamps. The following query plays 60 seconds of them each second and sends the positions reached every 200 milliseconds.
 			<programlisting language="bash" xml:space="preserve">
 curl -X POST -H "Content-Type: application/json" \
   -d '{"speed": 60, "intervalMs": 200}' \

@@ -23,7 +23,7 @@ point of MEOS.
 | [MobilityLeaflet](https://github.com/MobilityDB/MobilityLeaflet) | `/leaflet/?cid=trips` |
 | [MobilityOpenLayers](https://github.com/MobilityDB/MobilityOpenLayers) | `/openlayers/?cid=trips` |
 | [MobilityDeck](https://github.com/MobilityDB/MobilityDeck) | `/mobilitydeck/?cid=trips` |
-| MobilityDeck, the stored trips and the same trips arriving live | `/mobilitydeck/live/?stored=trips&live=trips` |
+| MobilityDeck, the trips until 2 June stored and those from 3 June arriving live | `/mobilitydeck/live/?stored=past&live=live` |
 | [MOVE](https://github.com/MobilityDB/move), in your QGIS | `/collections/trips` |
 | The notebook `viewers/trips.ipynb`, in your Jupyter | none |
 

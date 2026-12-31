@@ -6,7 +6,8 @@ trip, through the address the viewer uses, and compares the answers with those o
 the features as JSON values and each trip byte for byte, in the binary form of MEOS. The features
 come page by page, each page from the link of the one before, as the viewers follow it. It also asks
 each engine for the live positions of the trips, each of which is where the stored trip is at that
-time, and for the page of each viewer.
+time, for the collections past and live of the live page, which share the trips out, and for the page
+of each viewer.
 tools/compare_engines.py of MobilityAPI compares every document of a tier, over its own fixture;
 this compares the trips of the demo.
 
@@ -43,9 +44,9 @@ def fetch(url, headers=None, body=None, method=None):
         return error.code, error.read()
 
 
-def read_features(address):
-    """The features of the collection, page by page, as #tgeompointsFromCollection reads them."""
-    page, features = f'{address}/collections/trips/items?exclude-properties=geometry', []
+def read_features(address, cid='trips'):
+    """The features of a collection, page by page, as #tgeompointsFromCollection reads them."""
+    page, features = f'{address}/collections/{cid}/items?exclude-properties=geometry', []
     while page:
         status, body = fetch(page)
         if status != 200:
@@ -58,9 +59,9 @@ def read_features(address):
 
 
 def read_positions(address):
-    """The first live positions of the collection, as #subscribe of live/main.ts asks for them, and
+    """The first positions of the collection live, as #subscribe of live/main.ts asks for them, and
     the stream engine that runs them."""
-    queries = f'{address}/collections/trips/tgsequence/queries'
+    queries = f'{address}/collections/live/tgsequence/queries'
     status, body = fetch(queries, {'Content-Type': 'application/json'},
                          json.dumps({'intervalMs': 100, 'speed': 60}).encode())
     if status >= 300:
@@ -95,8 +96,13 @@ def ask(address):
         items = f'{address}/collections/trips/items'
         with ThreadPoolExecutor(4) as pool:
             trips = list(pool.map(lambda f: fetch(f"{items}/{f['id']}/tgsequence", BINARY), features))
+        past, later = (read_features(address, cid) for cid in ('past', 'live'))
         positions, stream = read_positions(address)
-        live = (len(positions) == POSITIONS and
+        # The live page has the trips of past stored and draws those of live once it is past them
+        live = (len(positions) == POSITIONS and past and
+                {f['id'] for f in past + later} == {f['id'] for f in features} and
+                len(past) + len(later) == len(features) and
+                max(f['time'][1] for f in past) < min(p['datetime'] for p in positions) and
                 all('watermark' in p and is_stored(address, p) for p in positions))
         return features, trips, live, stream
     except (OSError, ValueError) as error:

@@ -1,4 +1,4 @@
-<img src="https://MobilityDB.github.io/MobilityDB-workshop/images/mobilitydb-logo.png"
+<img src="https://MobilityDB.github.io/MobilityWorkshop/images/mobilitydb-logo.png"
      alt="MobilityDB icon"
      style="float: center; margin-right: 10px;" />
      

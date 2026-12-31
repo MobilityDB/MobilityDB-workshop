@@ -49,9 +49,9 @@ You can generate the workshop documentation from the sources. Go to `/docs` dire
     ```
 In addition, pregenerated versions of them are available for the master branch.
 
-*   HTML: [master](https://mobilitydb.github.io/MobilityDB-workshop/master/html/index.html)
-*   PDF: [master](https://mobilitydb.github.io/MobilityDB-workshop/master/mobilitydb-workshop.pdf)
-*   EPUB: [master](https://mobilitydb.github.io/MobilityDB-workshop/master/mobilitydb-workshop.epub)
+*   HTML: [master](https://mobilitydb.github.io/MobilityWorkshop/master/html/index.html)
+*   PDF: [master](https://mobilitydb.github.io/MobilityWorkshop/master/mobilitydb-workshop.pdf)
+*   EPUB: [master](https://mobilitydb.github.io/MobilityWorkshop/master/mobilitydb-workshop.epub)
 
 ## How the Repo is Organized
 - `/demo`: the viewers and the engines of the ecosystem, started together
